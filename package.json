@@ -2,8 +2,11 @@
   "name": "hextitanium-bolt-system",
   "version": "1.0.0",
   "description": "Hex Titanium Local Web-Based Bolt Specification System",
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
-    "install:all": "npm install && cd server && npm install && cd ../client && npm install",
+    "install:all": "npm install --include=dev && cd server && npm install --include=dev && cd ../client && npm install --include=dev",
     "build": "node scripts/build-all.js",
     "start": "cd server && npm start",
     "up": "docker compose up --build",
