@@ -184,6 +184,36 @@ async function main() {
   const katalog = require('./data/hexti-katalog-baut.json');
   const sizeSpecs = Object.fromEntries(katalog.specs.map((sp) => [sp.code, sp]));
 
+  // 5a. Clean up legacy size-based specs from older seeds (pre-Master Barang) so upgrading an
+  //     existing database (e.g. Neon seeded by perubahan-02) does not leave duplicate specs.
+  const legacySizeCodes = katalog.specs.map((sp) => sp.code);
+  const legacySpecs = await prisma.boltSpec.findMany({
+    where: { catalogNo: null, isArchived: false, code: { in: legacySizeCodes } },
+    select: {
+      id: true,
+      _count: { select: { sessionItems: true, bundleClaimItems: true } },
+    },
+  });
+  if (legacySpecs.length > 0) {
+    const legacyIds = legacySpecs.map((s) => s.id);
+    await prisma.packageItem.deleteMany({ where: { boltSpecId: { in: legacyIds } } });
+    await prisma.motorBoltRequirement.deleteMany({ where: { boltSpecId: { in: legacyIds } } });
+    await prisma.closeUpBoltPin.deleteMany({ where: { boltSpecId: { in: legacyIds } } });
+    const toArchive = legacySpecs
+      .filter((s) => s._count.sessionItems > 0 || s._count.bundleClaimItems > 0)
+      .map((s) => s.id);
+    const toDelete = legacySpecs
+      .filter((s) => s._count.sessionItems === 0 && s._count.bundleClaimItems === 0)
+      .map((s) => s.id);
+    if (toArchive.length > 0) {
+      await prisma.boltSpec.updateMany({ where: { id: { in: toArchive } }, data: { isArchived: true } });
+    }
+    if (toDelete.length > 0) {
+      await prisma.boltSpec.deleteMany({ where: { id: { in: toDelete } } });
+    }
+    console.log(`✅ Cleaned up ${legacySpecs.length} legacy size specs (${toArchive.length} archived, ${toDelete.length} deleted).`);
+  }
+
   // 5b. Catalog motorcycles with their own positions and requirement matrix
   const catalogMotors = [];
   let positionCount = 0;

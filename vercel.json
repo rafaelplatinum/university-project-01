@@ -5,13 +5,21 @@
   "outputDirectory": "server/public",
   "rewrites": [
     {
-      "source": "/(.*)",
+      "source": "/api/(.*)",
       "destination": "/api/index.js"
+    },
+    {
+      "source": "/uploads/(.*)",
+      "destination": "/api/index.js"
+    },
+    {
+      "source": "/((?!api/|assets/|uploads/|.*\\..*).*)",
+      "destination": "/index.html"
     }
   ],
   "functions": {
     "api/index.js": {
-      "includeFiles": "server/public/**"
+      "includeFiles": "server/{prisma/data/**,node_modules/.prisma/client/**}"
     }
   }
 }

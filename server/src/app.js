@@ -67,12 +67,19 @@ app.use('/api/verification', verificationRoutes);
 app.use('/api/service-time', serviceTimeRoutes);
 app.use('/api/bundle-claims', bundleClaimRoutes);
 
-// Serve uploaded files statically
-const { UPLOADS_DIR: uploadsPath } = require('./utils/uploadPaths');
-if (!fs.existsSync(uploadsPath)) {
-  fs.mkdirSync(uploadsPath, { recursive: true });
+// Serve uploaded files statically (writable UPLOADS_DIR first, then bundled public/uploads fallback)
+const { UPLOADS_DIR: uploadsPath, BUNDLED_UPLOADS_DIR: bundledUploadsPath } = require('./utils/uploadPaths');
+try {
+  if (!fs.existsSync(uploadsPath)) {
+    fs.mkdirSync(uploadsPath, { recursive: true });
+  }
+} catch {
+  // Read-only serverless filesystem; bundled assets are served by Vercel CDN.
 }
 app.use('/uploads', express.static(uploadsPath));
+if (bundledUploadsPath !== uploadsPath && fs.existsSync(bundledUploadsPath)) {
+  app.use('/uploads', express.static(bundledUploadsPath));
+}
 
 // Global 404 for unmatched API routes
 app.all('/api/*', (req, res) => {

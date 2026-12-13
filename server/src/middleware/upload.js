@@ -3,15 +3,28 @@ const path = require('path');
 const fs = require('fs');
 const { UPLOADS_DIR } = require('../utils/uploadPaths');
 
+function ensureUploadDir(dir) {
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+}
+
 function createUploader(subfolder) {
   const uploadDir = path.join(UPLOADS_DIR, subfolder);
-  if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
+  try {
+    ensureUploadDir(uploadDir);
+  } catch {
+    // Created lazily inside destination callback on read-only serverless filesystems
   }
 
   const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-      cb(null, uploadDir);
+      try {
+        ensureUploadDir(uploadDir);
+        cb(null, uploadDir);
+      } catch (err) {
+        cb(err);
+      }
     },
     filename: (req, file, cb) => {
       const ext = path.extname(file.originalname).toLowerCase() || '.jpg';
@@ -38,13 +51,20 @@ function createUploader(subfolder) {
 
 function createModelUploader() {
   const uploadDir = path.join(UPLOADS_DIR, 'models');
-  if (!fs.existsSync(uploadDir)) {
-    fs.mkdirSync(uploadDir, { recursive: true });
+  try {
+    ensureUploadDir(uploadDir);
+  } catch {
+    // Created lazily inside destination callback on read-only serverless filesystems
   }
 
   const storage = multer.diskStorage({
     destination: (req, file, cb) => {
-      cb(null, uploadDir);
+      try {
+        ensureUploadDir(uploadDir);
+        cb(null, uploadDir);
+      } catch (err) {
+        cb(err);
+      }
     },
     filename: (req, file, cb) => {
       const ext = path.extname(file.originalname).toLowerCase() || '.glb';
@@ -70,4 +90,3 @@ function createModelUploader() {
 }
 
 module.exports = { createUploader, createModelUploader };
-
