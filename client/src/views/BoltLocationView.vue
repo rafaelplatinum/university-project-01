@@ -66,7 +66,7 @@
           <div class="bg-white dark:bg-[#121215] rounded-2xl border border-zinc-300 dark:border-zinc-800 p-4 sm:p-5 shadow-sm space-y-3">
             <!-- title row first; the action buttons wrap below it until there is room for both -->
             <div class="flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-3">
-              <div class="flex items-center gap-3 min-w-0">
+              <div class="flex items-center gap-3 min-w-0 2xl:flex-1 2xl:min-w-[24rem]">
                 <router-link
                   to="/pick-list"
                   class="min-h-[44px] px-3 py-2 rounded-xl border border-zinc-400 dark:border-zinc-700 bg-zinc-50 hover:bg-zinc-100 dark:bg-[#18181c] dark:hover:bg-zinc-800 text-xs sm:text-sm font-semibold text-zinc-800 dark:text-zinc-200 inline-flex items-center gap-1.5 shrink-0 transition-colors"
@@ -110,7 +110,7 @@
               </div>
 
               <!-- Header Controls -->
-              <div class="flex flex-wrap items-center gap-2 shrink-0">
+              <div class="flex flex-wrap items-center gap-2 min-w-0 2xl:justify-end">
                 <router-link
                   v-if="auth.can('MOTORCYCLES_MANAGE') && locationData"
                   :to="`/motorcycles/${locationData.motorcycle.id}`"
